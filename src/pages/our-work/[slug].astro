@@ -45,7 +45,7 @@ const gallery = showCover && cover ? [cover, ...images] : images;
 const galleryAlts = gallery.map((_, i) => {
   if (showCover && i === 0) return coverAlt(project);
   const n = showCover ? i - 1 : i;
-  return imageAlts[n] ?? `${title}, image ${i + 1} of ${gallery.length}`;
+  return imageAlts[n] ?? `Additional view of ${title}`;
 });
 ---
 

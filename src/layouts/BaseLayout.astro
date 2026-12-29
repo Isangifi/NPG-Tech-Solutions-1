@@ -32,6 +32,14 @@ const {
   showCta = true,
   noindex = false,
 } = Astro.props;
+const metaDescription = (() => {
+  const clean = description.replace(/\s+/g, ' ').trim();
+  if (clean.length < 25) return site.description;
+  if (clean.length <= 160) return clean;
+  const shortened = clean.slice(0, 157);
+  const lastSpace = shortened.lastIndexOf(' ');
+  return `${shortened.slice(0, lastSpace > 120 ? lastSpace : 157).trim()}...`;
+})();
 const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const socialImage = new URL(image ?? '/icon-512.png', Astro.site);
@@ -78,7 +86,7 @@ const structuredData = [
     '@id': `${canonical.href}#webpage`,
     url: canonical.href,
     name: pageTitle,
-    description,
+    description: metaDescription,
     isPartOf: { '@id': `${canonical.origin}/#website` },
   },
   ...(pathParts.length > 0
@@ -102,7 +110,7 @@ const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003C
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
     <title>{pageTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={metaDescription} />
     {!noindex && <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#021854" />
 
@@ -114,13 +122,13 @@ const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003C
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={pageTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={metaDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={socialImage} />
     <meta property="og:image:alt" content={`${pageTitle} preview`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={metaDescription} />
     <meta name="twitter:image" content={socialImage} />
     <meta name="twitter:image:alt" content={`${pageTitle} preview`} />
 

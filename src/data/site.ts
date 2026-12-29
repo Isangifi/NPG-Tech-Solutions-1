@@ -3,7 +3,7 @@ export const site = {
   name: 'NPG Tech Solutions',
   tagline: 'Practical technology. Real-world solutions.',
   description:
-    'NPG Tech Solutions works with individuals, businesses and organisations to identify problems, develop practical digital solutions and deliver technology and design that make work simpler, smarter and more effective.',
+    'NPG Tech Solutions delivers practical web, software, automation, IT and creative solutions for individuals, businesses and organisations.',
 };
 
 // How to reach the company. Used by the Contact page and the footer.
