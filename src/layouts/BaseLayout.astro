@@ -8,6 +8,12 @@ import type { FooterCta } from '../components/Footer.astro';
 interface Props {
   title?: string;
   description?: string;
+  /** Absolute or site-relative image for social previews. */
+  image?: string;
+  /** Open Graph and structured-data page type. */
+  type?: 'website' | 'article';
+  /** Optional page-specific Schema.org JSON-LD data. */
+  jsonLd?: Record<string, unknown>;
   /** Closing call to action shown at the top of the footer; defaults to the site-wide one. */
   cta?: FooterCta;
   /** Set to false to hide the closing call to action. */
@@ -16,9 +22,77 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title, description = site.description, cta, showCta = true, noindex = false } = Astro.props;
+const {
+  title,
+  description = site.description,
+  image,
+  type = 'website',
+  jsonLd,
+  cta,
+  showCta = true,
+  noindex = false,
+} = Astro.props;
 const pageTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const socialImage = new URL(image ?? '/icon-512.png', Astro.site);
+
+const pathParts = Astro.url.pathname.split('/').filter(Boolean);
+const breadcrumbItems = [
+  { '@type': 'ListItem', position: 1, name: 'Home', item: Astro.site?.href ?? canonical.origin },
+  ...pathParts.map((_, index) => {
+    const pathname = `/${pathParts.slice(0, index + 1).join('/')}`;
+    const name =
+      index === pathParts.length - 1 && title
+        ? title
+        : pathParts[index].replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+    return {
+      '@type': 'ListItem',
+      position: index + 2,
+      name,
+      item: new URL(pathname, Astro.site).href,
+    };
+  }),
+];
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${canonical.origin}/#organization`,
+    name: site.name,
+    url: canonical.origin,
+    logo: new URL('/icon-512.png', Astro.site).href,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${canonical.origin}/#website`,
+    url: canonical.origin,
+    name: site.name,
+    description: site.description,
+    publisher: { '@id': `${canonical.origin}/#organization` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': type === 'article' ? 'Article' : 'WebPage',
+    '@id': `${canonical.href}#webpage`,
+    url: canonical.href,
+    name: pageTitle,
+    description,
+    isPartOf: { '@id': `${canonical.origin}/#website` },
+  },
+  ...(pathParts.length > 0
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: breadcrumbItems,
+        },
+      ]
+    : []),
+  ...(jsonLd ? [{ '@context': 'https://schema.org', ...jsonLd }] : []),
+];
+const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003C');
 ---
 
 <!doctype html>
@@ -26,21 +100,31 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#021854" />
 
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/icon-512.png', Astro.site)} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:alt" content={`${pageTitle} preview`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content={`${pageTitle} preview`} />
+
+    <script type="application/ld+json" is:inline set:html={structuredDataJson}></script>
 
     <!--
       Runs before first paint: marks JS as available (so scroll-reveal content never flashes)

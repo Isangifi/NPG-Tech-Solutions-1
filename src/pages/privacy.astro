@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Privacy Notice"
+  description="How NPG Tech Solutions handles information submitted through the website contact, application and opportunity scout forms."
+>
+  <section class="page-hero" aria-labelledby="page-title">
+    <div class="page-hero__bg" aria-hidden="true"><span class="page-hero__grid"></span></div>
+    <div class="container page-hero__copy">
+      <p class="eyebrow">Privacy</p>
+      <h1 id="page-title" class="h-display">Privacy Notice</h1>
+      <p class="lead">Information submitted through this website is used for the purpose for which it was provided.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <article class="container legal">
+      <h2>What we collect</h2>
+      <p>
+        Our contact, application and Business Opportunity Scout forms collect the details you choose to submit, such as
+        your name, email address, phone number and message.
+      </p>
+
+      <h2>How we use information</h2>
+      <p>
+        We use submitted information to respond to enquiries, assess applications and process relevant project or
+        opportunity requests. We do not use submitted form data for unrelated purposes.
+      </p>
+
+      <h2>Submission and storage</h2>
+      <p>
+        Form submissions are sent by email through our configured email provider. The website does not provide a public
+        database for submitted form data.
+      </p>
+
+      <h2>Third-party protection</h2>
+      <p>
+        When enabled, Cloudflare Turnstile may process information needed to distinguish human submissions from automated
+        abuse. Email delivery is provided through the configured Resend service.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about this notice can be sent to
+        <a href="mailto:support@npgtechsolutions.com">support@npgtechsolutions.com</a>.
+      </p>
+    </article>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal {
+    max-width: 48rem;
+  }
+
+  .legal h2 {
+    margin-top: var(--space-8);
+    color: var(--color-heading);
+  }
+
+  .legal h2:first-child {
+    margin-top: 0;
+  }
+
+  .legal p {
+    color: var(--color-text);
+    line-height: 1.7;
+  }
+</style>
