@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 import type { FooterCta } from '../components/Footer.astro';
+import Analytics from '@vercel/analytics/astro';
 
 interface Props {
   title?: string;
@@ -105,6 +106,7 @@ const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003C
     <meta name="description" content={description} />
     {!noindex && <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#021854" />
+    <Analytics />
 
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
